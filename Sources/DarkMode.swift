@@ -2,14 +2,11 @@ import AppKit
 
 enum DarkMode {
 	private static let prefix = #"tell application "System Events" to tell appearance preferences to"#
+	static var runScript = runAppleScript
 
 	static var isEnabled: Bool {
 		get {
-			if #available(macOS 10.14, *) {
-				return NSAppearance.current.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-			} else {
-				return UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
-			}
+			runScript("\(prefix) get dark mode") == "true"
 		}
 		set {
 			toggle(force: newValue)
@@ -18,6 +15,6 @@ enum DarkMode {
 
 	static func toggle(force: Bool? = nil) {
 		let value = force.map(String.init) ?? "not dark mode"
-		runAppleScript("\(prefix) set dark mode to \(value)")
+		_ = runScript("\(prefix) set dark mode to \(value)")
 	}
 }

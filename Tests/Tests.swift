@@ -2,7 +2,33 @@ import XCTest
 
 final class Tests: XCTestCase {
 	func testDarkMode() {
-		let initialMode = DarkMode.isEnabled
+		var isDarkModeEnabled = false
+
+		DarkMode.runScript = { source in
+			if source.hasSuffix("get dark mode") {
+				return String(isDarkModeEnabled)
+			}
+
+			if source.hasSuffix("set dark mode to true") {
+				isDarkModeEnabled = true
+			}
+
+			if source.hasSuffix("set dark mode to false") {
+				isDarkModeEnabled = false
+			}
+
+			if source.hasSuffix("set dark mode to not dark mode") {
+				isDarkModeEnabled.toggle()
+			}
+
+			return nil
+		}
+
+		defer {
+			DarkMode.runScript = runAppleScript
+		}
+
+		XCTAssertFalse(DarkMode.isEnabled)
 
 		DarkMode.isEnabled = true
 		XCTAssertTrue(DarkMode.isEnabled)
@@ -18,8 +44,5 @@ final class Tests: XCTestCase {
 
 		DarkMode.toggle(force: true)
 		XCTAssertTrue(DarkMode.isEnabled)
-
-		// Reset to initial mode before testing.
-		DarkMode.toggle(force: initialMode)
 	}
 }
